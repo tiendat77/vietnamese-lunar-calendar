@@ -1,4 +1,4 @@
-export declare function convertSolar2Lunar(dd: number, mm: number, yy: number, timezone?: any): {
+export declare function convertSolar2Lunar(dd: number, mm: number, yy: number, timezone?: number): {
     date: number;
     month: number;
     year: number;

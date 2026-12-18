@@ -1,10 +1,10 @@
-import { getLocalTimezone, INT } from './utils';
+import { DEFAULT_TIMEZONE, INT } from './utils';
 import { jdFromDate } from './julian';
 import { getNewMoon } from './new-moon';
 import { getLunarMonth11, getLeapMonthOffset } from './lunar';
 
 /* Convert solar date dd/mm/yyyy to the corresponding lunar date */
-export function convertSolar2Lunar(dd: number, mm: number, yy: number, timezone: any = getLocalTimezone()) {
+export function convertSolar2Lunar(dd: number, mm: number, yy: number, timezone: number = DEFAULT_TIMEZONE) {
   let k, monthStart, a11, b11, lunarDay, lunarMonth;
   let lunarYear, lunarLeap, diff, leapMonthDiff;
 

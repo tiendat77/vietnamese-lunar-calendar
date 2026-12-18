@@ -6,7 +6,7 @@ const julian_1 = require("./julian");
 const new_moon_1 = require("./new-moon");
 const lunar_1 = require("./lunar");
 /* Convert solar date dd/mm/yyyy to the corresponding lunar date */
-function convertSolar2Lunar(dd, mm, yy, timezone = (0, utils_1.getLocalTimezone)()) {
+function convertSolar2Lunar(dd, mm, yy, timezone = utils_1.DEFAULT_TIMEZONE) {
     let k, monthStart, a11, b11, lunarDay, lunarMonth;
     let lunarYear, lunarLeap, diff, leapMonthDiff;
     const dayNumber = (0, julian_1.jdFromDate)(dd, mm, yy);

@@ -18,18 +18,25 @@ class LunarDate {
         let solarDate;
         let solarMonth;
         let solarYear;
-        if (args.length === 3) {
+        let timezone = solar_lunar_1.DEFAULT_TIMEZONE;
+        if (typeof args[0] === 'number' && typeof args[1] === 'number' && typeof args[2] === 'number') {
             // year month date constructor
             solarYear = args[0];
             solarMonth = args[1];
             solarDate = args[2];
+            if (typeof args[3] === 'number') {
+                timezone = args[3];
+            }
         }
-        else if (args.length === 1) {
+        else if (args[0] instanceof Date) {
             // js Date constructor
             const date = args[0];
             solarYear = date.getFullYear();
             solarMonth = date.getMonth() + 1;
             solarDate = date.getDate();
+            if (typeof args[1] === 'number') {
+                timezone = args[1];
+            }
         }
         else {
             // empty constructor
@@ -37,8 +44,11 @@ class LunarDate {
             solarYear = date.getFullYear();
             solarMonth = date.getMonth() + 1;
             solarDate = date.getDate();
+            if (typeof args[0] === 'number') {
+                timezone = args[0];
+            }
         }
-        const lunar = (0, solar_lunar_1.convertSolar2Lunar)(solarDate, solarMonth, solarYear);
+        const lunar = (0, solar_lunar_1.convertSolar2Lunar)(solarDate, solarMonth, solarYear, timezone);
         this.year = lunar.year;
         this.month = lunar.month;
         this.date = lunar.date;
@@ -51,7 +61,7 @@ class LunarDate {
         this.lunarHour = this._getLunarHour(lunar.julian);
         this.holiday = this._getHoliday(lunar.month, lunar.date);
         this.luckyHours = this._getLuckyHours(lunar.julian);
-        this.solarTerm = this._getSolarTerm(lunar.julian);
+        this.solarTerm = this._getSolarTerm(lunar.julian, timezone);
     }
     getYear() {
         return this.year;
@@ -124,8 +134,8 @@ class LunarDate {
         }
         return luckyHours.join(', ');
     }
-    _getSolarTerm(julian) {
-        const sunLong = (0, solar_lunar_1.sunLongitude)(julian + 0.5 - (0, solar_lunar_1.getLocalTimezone)() / 24) / Math.PI * 12;
+    _getSolarTerm(julian, timezone) {
+        const sunLong = (0, solar_lunar_1.sunLongitude)(julian + 0.5 - timezone / 24) / Math.PI * 12;
         return constant_1.SOLAR_TERM[Math.floor(sunLong)];
     }
     _checkVegetarianDay(day) {

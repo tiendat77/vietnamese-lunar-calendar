@@ -18,9 +18,10 @@ export declare class LunarDate {
     luckyHours: string | null;
     solarTerm: string | null;
     private julian;
-    constructor(year: number, month: number, date: number);
-    constructor(date: Date);
-    constructor();
+    /** @param timezone UTC offset the lunar date is computed for. Defaults to Vietnam (UTC+7). */
+    constructor(year: number, month: number, date: number, timezone?: number);
+    constructor(date: Date, timezone?: number);
+    constructor(timezone?: number);
     getYear(): number;
     getMonth(): number;
     getDate(): number;

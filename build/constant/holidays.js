@@ -25,6 +25,7 @@ exports.INTERNATIONAL_HOLIDAYS = [
     { day: 31, month: 10, info: 'Ngày Halloween' },
     { day: 20, month: 11, info: 'Ngày Nhà giáo Việt Nam' },
     { day: 23, month: 11, info: 'Ngày thành lập Hội chữ thập đỏ Việt Nam' },
+    { day: 24, month: 11, info: 'Ngày Văn hóa Việt Nam' },
     { day: 1, month: 12, info: 'Ngày thế giới phòng chống AIDS' },
     { day: 22, month: 12, info: 'Ngày thành lập Quân đội Nhân dân Việt Nam' },
     { day: 24, month: 12, info: 'Ngày Lễ Giáng Sinh' },

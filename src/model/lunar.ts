@@ -9,7 +9,7 @@ import {
 
 import {
   sunLongitude,
-  getLocalTimezone,
+  DEFAULT_TIMEZONE,
   convertSolar2Lunar
 } from '../solar-lunar';
 
@@ -45,29 +45,37 @@ export class LunarDate {
 
   private julian: number
 
-  constructor(year: number, month: number, date: number);
+  /** @param timezone UTC offset the lunar date is computed for. Defaults to Vietnam (UTC+7). */
+  constructor(year: number, month: number, date: number, timezone?: number);
 
-  constructor(date: Date);
+  constructor(date: Date, timezone?: number);
 
-  constructor();
+  constructor(timezone?: number);
 
   constructor(...args: any[]) {
     let solarDate: number;
     let solarMonth: number;
     let solarYear: number;
+    let timezone: number = DEFAULT_TIMEZONE;
 
-    if (args.length === 3) {
+    if (typeof args[0] === 'number' && typeof args[1] === 'number' && typeof args[2] === 'number') {
       // year month date constructor
       solarYear = args[0];
       solarMonth = args[1];
       solarDate = args[2];
+      if (typeof args[3] === 'number') {
+        timezone = args[3];
+      }
 
-    } else if (args.length === 1) {
+    } else if (args[0] instanceof Date) {
       // js Date constructor
       const date: Date = args[0];
       solarYear = date.getFullYear();
       solarMonth = date.getMonth() + 1;
       solarDate = date.getDate();
+      if (typeof args[1] === 'number') {
+        timezone = args[1];
+      }
 
     } else {
       // empty constructor
@@ -75,9 +83,12 @@ export class LunarDate {
       solarYear = date.getFullYear();
       solarMonth = date.getMonth() + 1;
       solarDate = date.getDate();
+      if (typeof args[0] === 'number') {
+        timezone = args[0];
+      }
     }
 
-    const lunar = convertSolar2Lunar(solarDate, solarMonth, solarYear);
+    const lunar = convertSolar2Lunar(solarDate, solarMonth, solarYear, timezone);
 
     this.year = lunar.year;
     this.month = lunar.month;
@@ -94,7 +105,7 @@ export class LunarDate {
 
     this.holiday = this._getHoliday(lunar.month, lunar.date);
     this.luckyHours = this._getLuckyHours(lunar.julian);
-    this.solarTerm = this._getSolarTerm(lunar.julian);
+    this.solarTerm = this._getSolarTerm(lunar.julian, timezone);
   }
 
   getYear() {
@@ -186,8 +197,8 @@ export class LunarDate {
     return luckyHours.join(', ');
   }
 
-  private _getSolarTerm(julian: number) {
-    const sunLong = sunLongitude(julian + 0.5 - getLocalTimezone() / 24) / Math.PI * 12;
+  private _getSolarTerm(julian: number, timezone: number) {
+    const sunLong = sunLongitude(julian + 0.5 - timezone / 24) / Math.PI * 12;
     return SOLAR_TERM[Math.floor(sunLong)];
   }
 

@@ -1,6 +1,6 @@
 {
   "name": "vietnamese-lunar-calendar",
-  "version": "0.0.6",
+  "version": "0.0.7",
   "description": "vietnamese lunar calendar converter",
   "main": "build/index.js",
   "types": "build/index.d.ts",
@@ -22,9 +22,9 @@
   "license": "ISC",
   "homepage": "https://github.com/tiendat77/vietnamese-lunar-calendar#readme",
   "devDependencies": {
+    "@types/node": "^18.19.130",
     "nodemon": "^2.0.15",
     "ts-node": "^10.4.0",
     "typescript": "^4.5.4"
-  },
-  "dependencies": {}
+  }
 }
