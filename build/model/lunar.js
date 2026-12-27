@@ -52,9 +52,10 @@ class LunarDate {
         this.year = lunar.year;
         this.month = lunar.month;
         this.date = lunar.date;
+        this.daysInMonth = lunar.daysInMonth;
         this.julian = lunar.julian;
         this.isLeap = lunar.isLeap;
-        this.isVegetarianDay = this._checkVegetarianDay(lunar.date);
+        this.isVegetarianDay = this._checkVegetarianDay(lunar.date, lunar.daysInMonth);
         this.lunarYear = this._getLunarYear(lunar.year);
         this.lunarMonth = this._getLunarMonth(lunar.year, lunar.month);
         this.lunarDate = this._getLunarDate(lunar.julian);
@@ -71,6 +72,9 @@ class LunarDate {
     }
     getDate() {
         return this.date;
+    }
+    getDaysInMonth() {
+        return this.daysInMonth;
     }
     getLunarYear() {
         return this.lunarYear.can + ' ' + this.lunarYear.chi;
@@ -138,8 +142,9 @@ class LunarDate {
         const sunLong = (0, solar_lunar_1.sunLongitude)(julian + 0.5 - timezone / 24) / Math.PI * 12;
         return constant_1.SOLAR_TERM[Math.floor(sunLong)];
     }
-    _checkVegetarianDay(day) {
-        return constant_1.VEGETARIAN_DAY.indexOf(day) !== -1;
+    _checkVegetarianDay(day, daysInMonth) {
+        const days = daysInMonth === 29 ? constant_1.VEGETARIAN_DAY_SHORT_MONTH : constant_1.VEGETARIAN_DAY;
+        return days.indexOf(day) !== -1;
     }
 }
 exports.LunarDate = LunarDate;

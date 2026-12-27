@@ -12,9 +12,15 @@ function convertSolar2Lunar(dd, mm, yy, timezone = utils_1.DEFAULT_TIMEZONE) {
     const dayNumber = (0, julian_1.jdFromDate)(dd, mm, yy);
     k = (0, utils_1.INT)((dayNumber - 2415021.076998695) / 29.530588853);
     monthStart = (0, new_moon_1.getNewMoon)(k + 1, timezone);
+    let nextMonthStart = monthStart;
     if (monthStart > dayNumber) {
         monthStart = (0, new_moon_1.getNewMoon)(k, timezone);
     }
+    else {
+        nextMonthStart = (0, new_moon_1.getNewMoon)(k + 2, timezone);
+    }
+    // Consecutive new moons in this timezone determine the month length, including leap months.
+    const daysInMonth = nextMonthStart - monthStart;
     a11 = (0, lunar_1.getLunarMonth11)(yy, timezone);
     b11 = a11;
     if (a11 >= monthStart) {
@@ -46,6 +52,7 @@ function convertSolar2Lunar(dd, mm, yy, timezone = utils_1.DEFAULT_TIMEZONE) {
     }
     return {
         date: lunarDay,
+        daysInMonth,
         month: lunarMonth,
         year: lunarYear,
         isLeap: lunarLeap === 1,

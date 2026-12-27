@@ -4,6 +4,7 @@ import {
   HEAVENLY_STEM,
   EARTHLY_BRANCH,
   VEGETARIAN_DAY,
+  VEGETARIAN_DAY_SHORT_MONTH,
   NATIONAL_HOLIDAYS,
 } from '../constant';
 
@@ -30,6 +31,7 @@ export class LunarDate {
   year: number;
   month: number;
   date: number;
+  daysInMonth: number;
 
   lunarHour: Lunar;
   lunarDate: Lunar;
@@ -93,10 +95,11 @@ export class LunarDate {
     this.year = lunar.year;
     this.month = lunar.month;
     this.date = lunar.date;
+    this.daysInMonth = lunar.daysInMonth;
 
     this.julian = lunar.julian;
     this.isLeap = lunar.isLeap;
-    this.isVegetarianDay = this._checkVegetarianDay(lunar.date);
+    this.isVegetarianDay = this._checkVegetarianDay(lunar.date, lunar.daysInMonth);
 
     this.lunarYear = this._getLunarYear(lunar.year);
     this.lunarMonth = this._getLunarMonth(lunar.year, lunar.month);
@@ -118,6 +121,10 @@ export class LunarDate {
 
   getDate() {
     return this.date;
+  }
+
+  getDaysInMonth(): number {
+    return this.daysInMonth;
   }
 
   getLunarYear() {
@@ -202,8 +209,9 @@ export class LunarDate {
     return SOLAR_TERM[Math.floor(sunLong)];
   }
 
-  private _checkVegetarianDay(day: number) {
-    return VEGETARIAN_DAY.indexOf(day) !== -1;
+  private _checkVegetarianDay(day: number, daysInMonth: number) {
+    const days = daysInMonth === 29 ? VEGETARIAN_DAY_SHORT_MONTH : VEGETARIAN_DAY;
+    return days.indexOf(day) !== -1;
   }
 
 }
