@@ -8,6 +8,7 @@ export declare class LunarDate {
     year: number;
     month: number;
     date: number;
+    daysInMonth: number;
     lunarHour: Lunar;
     lunarDate: Lunar;
     lunarMonth: Lunar;
@@ -25,6 +26,7 @@ export declare class LunarDate {
     getYear(): number;
     getMonth(): number;
     getDate(): number;
+    getDaysInMonth(): number;
     getLunarYear(): string;
     getLunarMonth(): string;
     getLunarDate(): string;
