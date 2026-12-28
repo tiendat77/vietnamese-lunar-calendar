@@ -23,22 +23,23 @@
   "main": "build/index.js",
   "types": "build/index.d.ts",
   "files": [
-    "build",
-    "!build/test.js",
-    "!build/test.d.ts"
+    "build"
   ],
   "scripts": {
     "build": "tsc",
-    "dev": "nodemon --exec ts-node src/test.ts",
-    "start": "ts-node src/test.ts",
+    "dev": "nodemon --watch src --watch examples --ext ts --exec ts-node examples/convert.ts",
+    "start": "ts-node examples/convert.ts",
     "test": "npm run build && npm run test:types && npm run test:unit",
     "test:types": "tsc --noEmit --strict --target es6 --module commonjs tests/types.ts",
-    "test:unit": "node --test tests/lunar-date.test.js",
-    "prepack": "npm run build"
+    "test:unit": "node --test",
+    "prepack": "npm run build",
+    "format": "prettier --write src examples tests",
+    "format:check": "prettier --check src examples tests"
   },
   "devDependencies": {
     "@types/node": "^18.19.130",
     "nodemon": "^2.0.15",
+    "prettier": "3.10.3",
     "ts-node": "^10.4.0",
     "typescript": "^4.5.4"
   }

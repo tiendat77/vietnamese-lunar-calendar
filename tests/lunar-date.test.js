@@ -1,8 +1,8 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const { LunarDate } = require('..');
-const { convertSolar2Lunar } = require('../build/solar-lunar');
-const { VEGETARIAN_DAY } = require('../build/constant/vegetarian-day');
+const { convertSolar2Lunar } = require('../build/astronomy');
+const { VEGETARIAN_DAY } = require('../build/data/vegetarian-day');
 
 const DAY = 86400000;
 // The project's existing 30-day list and the 29-day list explicitly requested in issue #1.
@@ -24,7 +24,11 @@ function assertMonth(start, length, year, month, isLeap, timezone = 7) {
     if (x.isVegetarianDay) days.push(x.date);
   }
   assert.deepEqual(days, length === 29 ? SHORT : LONG);
-  assert.equal(lunarAt(start + length * DAY, timezone).date, 1, 'next lunar month begins after the measured length');
+  assert.equal(
+    lunarAt(start + length * DAY, timezone).date,
+    1,
+    'next lunar month begins after the measured length',
+  );
 }
 
 test('short months include the 27th vegetarian day; long months do not', () => {
@@ -47,7 +51,10 @@ test('regular and leap month two in 2023 have different lengths, then month thre
   assertMonth(Date.UTC(2023, 2, 22), 29, 2023, 2, true);
   const before = new LunarDate(2023, 3, 21);
   const after = new LunarDate(2023, 3, 22);
-  assert.deepEqual([before.month, before.isLeap, before.date, before.daysInMonth], [2, false, 30, 30]);
+  assert.deepEqual(
+    [before.month, before.isLeap, before.date, before.daysInMonth],
+    [2, false, 30, 30],
+  );
   assert.deepEqual([after.month, after.isLeap, after.date, after.daysInMonth], [2, true, 1, 29]);
   const third = new LunarDate(2023, 4, 20);
   assert.deepEqual([third.month, third.isLeap, third.date], [3, false, 1]);
@@ -71,7 +78,10 @@ test('length and vegetarian dates use the same explicit timezone as lunar conver
   const defaultZone = new LunarDate(2020, 12, 11);
   const explicitZone = new LunarDate(2020, 12, 11, 7);
   const east = new LunarDate(2020, 12, 11, 8);
-  assert.deepEqual([defaultZone.date, defaultZone.daysInMonth, defaultZone.isVegetarianDay], [27, 29, true]);
+  assert.deepEqual(
+    [defaultZone.date, defaultZone.daysInMonth, defaultZone.isVegetarianDay],
+    [27, 29, true],
+  );
   assert.deepEqual(explicitZone, defaultZone);
   assert.deepEqual([east.date, east.daysInMonth, east.isVegetarianDay], [27, 30, false]);
 });
@@ -86,7 +96,7 @@ test('the Date overload, low-level conversion, and class getter agree', () => {
 
 test('month lengths agree with consecutive conversion boundaries over decades and multiple timezones', (testContext) => {
   let checked = 0;
-  let knownInvalidDates = 0;
+
   for (const timezone of [7, 8, 0, -5, 5.5]) {
     let days = [];
     const lengths = new Set();
@@ -95,27 +105,23 @@ test('month lengths agree with consecutive conversion boundaries over decades an
       const day = lunarAt(t, timezone);
       if (day.date === 1 && days.length) {
         // The first group may start midway through a month; only compare full months.
-        if (days[0].day.date === 1) {
+        if (days[0].date === 1) {
           const length = days.length;
           assert.ok(length === 29 || length === 30);
           lengths.add(length);
-          if (days[0].day.isLeap) leapMonths++;
+          if (days[0].isLeap) leapMonths++;
           const wanted = length === 29 ? SHORT : LONG;
 
-          // An existing converter edge case at UTC+8 returns day zero on 2009-03-26
-          // (verified on the unmodified package). Do not hide other gaps or make
-          // this separate conversion issue part of the new month-length feature.
-          // If the converter is fixed later, all days will be checked normally.
-          const invalid = days.filter(({ day: x }) => x.date < 1);
-          for (const { day: x, t: when } of invalid) {
-            assert.deepEqual([timezone, when, x.year, x.month, x.date], [8, Date.UTC(2009, 2, 26), 2009, 3, 0]);
-            knownInvalidDates++;
-          }
-          const valid = days.filter(({ day: x }) => x.date >= 1).map(({ day: x }) => x);
-          assert.deepEqual(valid.map((x) => x.date), Array.from({ length: length - invalid.length }, (_, i) => i + 1));
-          assert.deepEqual(valid.filter((x) => x.isVegetarianDay).map((x) => x.date), wanted.filter((d) => d <= valid.length));
-          for (const x of valid) {
-            const first = days[0].day;
+          assert.deepEqual(
+            days.map((day) => day.date),
+            Array.from({ length }, (_, i) => i + 1),
+          );
+          assert.deepEqual(
+            days.filter((day) => day.isVegetarianDay).map((day) => day.date),
+            wanted,
+          );
+          for (const x of days) {
+            const first = days[0];
             assert.deepEqual([x.year, x.month, x.isLeap], [first.year, first.month, first.isLeap]);
             assert.equal(x.daysInMonth, length);
             assert.equal(x.getDaysInMonth(), length);
@@ -124,12 +130,38 @@ test('month lengths agree with consecutive conversion boundaries over decades an
         }
         days = [];
       }
-      days.push({ day, t });
+      days.push(day);
     }
     assert.deepEqual([...lengths].sort(), [29, 30]);
     assert.ok(leapMonths > 0);
   }
-  assert.ok(knownInvalidDates <= 1);
-  assert.ok(checked > 58000, `checked ${checked} consecutive valid dates, excluding partial boundary months`);
-  testContext.diagnostic(`${checked} valid dates checked, ${knownInvalidDates} known pre-existing invalid conversion encountered`);
+
+  assert.ok(
+    checked > 58000,
+    `checked ${checked} consecutive valid dates, excluding partial boundary months`,
+  );
+  testContext.diagnostic(`${checked} valid dates checked`);
+});
+
+test('the day before the UTC+8 new moon stays in the previous month', () => {
+  const last = new LunarDate(2009, 3, 26, 8);
+  const first = new LunarDate(2009, 3, 27, 8);
+  assert.deepEqual([last.month, last.date, last.daysInMonth], [2, 30, 30]);
+  assert.deepEqual([first.month, first.date], [3, 1]);
+});
+
+test('regular and leap lunar dates round-trip across the same month number', () => {
+  const { convertLunar2Solar } = require('../build/astronomy');
+  for (const [month, day] of [
+    [2, 20],
+    [3, 22],
+    [4, 20],
+  ]) {
+    const lunar = new LunarDate(2023, month, day);
+    assert.deepEqual(
+      convertLunar2Solar(lunar.date, lunar.month, lunar.year, Number(lunar.isLeap), 7),
+      new Date(2023, month - 1, day),
+    );
+  }
+  assert.equal(convertLunar2Solar(1, 1, 2023, 1, 7), null);
 });
