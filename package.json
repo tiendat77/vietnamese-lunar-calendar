@@ -1,26 +1,41 @@
 {
   "name": "vietnamese-lunar-calendar",
   "version": "0.0.8",
-  "description": "vietnamese lunar calendar converter",
-  "main": "build/index.js",
-  "types": "build/index.d.ts",
-  "files": [
-    "build"
+  "description": "Convert Gregorian dates to Vietnamese lunar dates in JavaScript and TypeScript.",
+  "keywords": [
+    "vietnamese",
+    "lunar-calendar",
+    "lunisolar",
+    "am-lich",
+    "date-conversion"
   ],
-  "scripts": {
-    "build": "tsc",
-    "dev": "nodemon --exec ts-node ./src/test.ts",
-    "start": "nodemon ./build/index.js",
-    "prod": "npm run build && npm run start",
-    "test": "npm run build && tsc --noEmit --strict --target es6 --module commonjs tests/types.ts && node --test tests/lunar-date.test.js"
+  "homepage": "https://github.com/tiendat77/vietnamese-lunar-calendar#readme",
+  "bugs": {
+    "url": "https://github.com/tiendat77/vietnamese-lunar-calendar/issues"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/tiendat77/vietnamese-lunar-calendar.git"
+    "url": "git+https://github.com/tiendat77/vietnamese-lunar-calendar.git"
   },
-  "author": "Ji Woo",
-  "license": "ISC",
-  "homepage": "https://github.com/tiendat77/vietnamese-lunar-calendar#readme",
+  "license": "MIT",
+  "author": "Tien Dat Huynh",
+  "type": "commonjs",
+  "main": "build/index.js",
+  "types": "build/index.d.ts",
+  "files": [
+    "build",
+    "!build/test.js",
+    "!build/test.d.ts"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "nodemon --exec ts-node src/test.ts",
+    "start": "ts-node src/test.ts",
+    "test": "npm run build && npm run test:types && npm run test:unit",
+    "test:types": "tsc --noEmit --strict --target es6 --module commonjs tests/types.ts",
+    "test:unit": "node --test tests/lunar-date.test.js",
+    "prepack": "npm run build"
+  },
   "devDependencies": {
     "@types/node": "^18.19.130",
     "nodemon": "^2.0.15",
