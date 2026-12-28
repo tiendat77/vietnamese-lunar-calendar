@@ -110,7 +110,15 @@ npm test
 
 `npm test` builds the library, checks the public TypeScript declarations, and runs the unit tests. To try a specific date locally, run `npm start -- 2024 2 10`.
 
+The public exports live in `src/index.ts`. Calendar classes and Can Chi helpers live in `src/calendar/`, conversion algorithms in `src/astronomy/`, and Vietnamese lookup tables in `src/data/`. The CLI example lives in `examples/convert.ts`.
+
+Run `npm run format` to format the source, examples, and tests. The generated `build/` directory is included in npm packages and ignored by Git.
+
 When [reporting a conversion issue](https://github.com/tiendat77/vietnamese-lunar-calendar/issues), include the Gregorian date, UTC offset, expected lunar date, and actual result.
+
+## Contributors
+
+- [@daichunghy](https://github.com/daichunghy)
 
 ## Acknowledgments
 
